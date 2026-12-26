@@ -1,55 +1,15 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سيزل | المنيو</title>
-<style>
-:root{--bg:#111;--panel:#1d1d1d;--gold:#d7a94b;--muted:#aaa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{text-align:center;padding:28px 16px;background:linear-gradient(135deg,#171717,#302313);border-bottom:1px solid #57421e}
-h1{margin:0;color:var(--gold);font-size:32px}header p{color:#ddd;margin:8px 0 0}
-main{max-width:1000px;margin:auto;padding:20px 14px}
-#status{text-align:center;color:var(--muted);padding:18px}
-.categories{display:flex;gap:8px;overflow:auto;padding:8px 0 18px}
-.categories button{white-space:nowrap;border:1px solid #705626;background:#211d16;color:#f5d58c;border-radius:22px;padding:9px 16px}
-.categories button.active{background:var(--gold);color:#17120a}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.item{background:var(--panel);border:1px solid #383027;border-radius:14px;overflow:hidden}
-.item img{width:100%;height:160px;object-fit:cover;background:#292929}
-.info{padding:13px}.info h3{margin:0 0 7px;color:#f4d28a}.desc{color:#bbb;font-size:13px;min-height:18px}.price{color:var(--gold);font-weight:bold;margin-top:10px}
-footer{text-align:center;color:#888;padding:25px}
-</style>
-</head>
-<body>
-<header><h1>مقهى ومطعم سيزل</h1><p>المنيو</p></header>
-<main><div id="status">جاري تحميل المنيو...</div><nav class="categories" id="categories"></nav><section class="grid" id="items"></section></main>
-<footer>مقهى ومطعم سيزل</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL="https://sciaxbonlcqzfmubeojg.supabase.co";
-const SUPABASE_KEY="sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let all=[], chosen="الكل", categoryRows=null;
-async function load(){
- const status=document.getElementById('status');
- const {data,error}=await db.from('menu_products').select('*').eq('is_available',true).order('created_at',{ascending:true});
- if(error){status.textContent='تعذر تحميل المنيو. تأكد من اتصال الإنترنت وإعدادات قاعدة البيانات.';console.error(error);return}
- all=data||[]; status.textContent=all.length?'':'لا توجد أصناف متاحة حاليًا.';
- const cr=await db.from('menu_categories').select('*').eq('is_visible',true).order('sort_order',{ascending:true});
- categoryRows=cr.error?null:(cr.data||[]);
- const cats=['الكل',...(categoryRows&&categoryRows.length?categoryRows.map(x=>x.name):[...new Set(all.map(x=>x.category).filter(Boolean))])];
- document.getElementById('categories').innerHTML=cats.map(c=>`<button class="${c===chosen?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
- document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{chosen=b.dataset.cat;render()});
- render();
-}
-function render(){
- const cats=['الكل',...(categoryRows&&categoryRows.length?categoryRows.map(x=>x.name):[...new Set(all.map(x=>x.category).filter(Boolean))])];
- document.getElementById('categories').innerHTML=cats.map(c=>`<button class="${c===chosen?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
- document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{chosen=b.dataset.cat;render()});
- const visibleNames=categoryRows&&categoryRows.length?new Set(categoryRows.map(x=>x.name)):null;
- const rows=(chosen==='الكل'?all:all.filter(x=>x.category===chosen)).filter(x=>!visibleNames||visibleNames.has(x.category));
- document.getElementById('items').innerHTML=rows.map(x=>`<article class="item">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}">`:''}<div class="info"><h3>${esc(x.name)}</h3><div class="desc">${esc(x.description||'')}</div><div class="price">${Number(x.price).toFixed(2).replace(/\.00$/,'')} ريال</div></div></article>`).join('');
-}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مقهى ومطعم سيزل | المنيو</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font-family:Tahoma,Arial,sans-serif}header{text-align:center;padding:22px 12px;background:linear-gradient(135deg,#171717,#302313);border-bottom:1px solid #57421e}h1{font-size:27px;color:#d7a94b;margin:0}header p{margin:6px;color:#ddd}main{max-width:1000px;margin:auto;padding:12px}nav{display:flex;gap:8px;overflow:auto;padding:8px 0 14px;scrollbar-width:thin}button{font:inherit;cursor:pointer}nav button{white-space:nowrap;border:1px solid #705626;background:#211d16;color:#f5d58c;border-radius:22px;padding:9px 15px}nav button.active{background:#d7a94b;color:#17120a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px}.item{background:#1d1d1d;border:1px solid #383027;border-radius:12px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 210px}.item img{width:100%;height:150px;object-fit:cover;display:block;background:#292929}.info{padding:12px}.info h3{margin:0 0 7px;color:#f4d28a;font-size:17px}.desc{color:#ccc;font-size:14px;line-height:1.6;white-space:pre-line}.price{color:#d7a94b;font-weight:bold;margin-top:8px}#status{text-align:center;color:#bbb;padding:12px}footer{text-align:center;color:#888;padding:18px}#more{display:block;margin:16px auto;background:#d7a94b;border:0;border-radius:8px;padding:10px 24px}#retry{display:block;margin:8px auto;background:#d7a94b;border:0;border-radius:8px;padding:8px 20px}[hidden]{display:none!important}
+</style></head><body><header><h1>مقهى ومطعم سيزل</h1><p>المنيو</p></header><main><div id="status" role="status">جاري تحميل المنيو...</div><button id="retry" hidden>إعادة المحاولة</button><nav id="categories" aria-label="الأقسام"></nav><section class="grid" id="items"></section><button id="more" hidden>عرض المزيد</button></main><footer>مقهى ومطعم سيزل</footer><script>
+const base='https://sciaxbonlcqzfmubeojg.supabase.co/rest/v1/';
+const key='sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1';
+const $=id=>document.getElementById(id);let products=[],cats=[],chosen='الكل';
+const cacheKey='sizzel-menu-v3';let limit=12;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-load();
+function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}}
+async function query(path){const r=await fetch(base+path,{headers:{apikey:key},cache:'no-store'});if(!r.ok)throw Error('تعذر تحميل البيانات');return r.json()}
+function render(){const names=cats===null?[...new Set(products.map(p=>p.category).filter(Boolean))]:cats.map(c=>c.name);const ordered=[...new Set(names)];const coffee=ordered.find(n=>n.replace(/[\sـ]/g,'')==='مشروباتالكوفي');if(coffee){ordered.splice(ordered.indexOf(coffee),1);ordered.unshift(coffee)}if(!ordered.includes(chosen)&&chosen!=='الكل')chosen='الكل';$('categories').innerHTML='';for(const name of ['الكل',...ordered]){const b=document.createElement('button');b.textContent=name;b.className=name===chosen?'active':'';b.onclick=()=>{chosen=name;limit=12;render()};$('categories').appendChild(b)}const allowed=new Set(ordered);const rows=products.filter(p=>(cats===null||allowed.has(p.category))&&(chosen==='الكل'||p.category===chosen));$('items').innerHTML=rows.slice(0,limit).map((p,i)=>{const img=safeUrl(p.image_url);return `<article class="item">${img?`<img src="${esc(img)}" alt="${esc(p.name)}" loading="${i<4?'eager':'lazy'}" fetchpriority="${i===0?'high':'auto'}" decoding="async" onerror="this.style.display='none'">`:''}<div class="info"><h3>${esc(p.name)}</h3>${p.description?`<div class="desc">${esc(p.description)}</div>`:''}<div class="price">${esc(p.price)} ريال</div></div></article>`}).join('');$('more').hidden=rows.length<=limit;$('status').textContent=rows.length?'':'لا توجد أصناف متاحة في هذا القسم.'}
+$('more').onclick=()=>{limit+=12;const y=window.scrollY;render();window.scrollTo(0,y)};
+async function load(){ $('retry').hidden=true;if(!products.length)$('status').textContent='جاري تحميل المنيو...';try{const [p,c]=await Promise.all([query('menu_products?select=*&is_available=eq.true&order=created_at.asc'),query('menu_categories?select=*&is_visible=eq.true&order=sort_order.asc').catch(()=>null)]);products=p;cats=c;render();try{localStorage.setItem(cacheKey,JSON.stringify({p,c,t:Date.now()}))}catch{}}catch(e){$('status').textContent=products.length?'تعذر التحديث، المعروض آخر نسخة محفوظة.':'تعذر تحميل المنيو. تأكد من الاتصال بالإنترنت.';$('retry').hidden=false}}
+try{const v=JSON.parse(localStorage.getItem(cacheKey)||localStorage.getItem('sizzel-menu-v2')||'null');if(v&&Array.isArray(v.p)&&Date.now()-v.t<300000){products=v.p;cats=v.c;render()}}catch{}$('retry').onclick=load;load();
 </script></body></html>
