@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيزل | لوحة التحكم</title>
+<style>
+:root{--bg:#111;--panel:#1e1e1e;--gold:#d7a94b;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{padding:20px;text-align:center;background:#241d12;border-bottom:1px solid #57421e}h1{margin:0;color:var(--gold)}
+main{max-width:950px;margin:auto;padding:18px 13px}.panel{background:var(--panel);border:1px solid #3d3325;border-radius:14px;padding:16px;margin:14px 0}
+input,textarea,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #55452a;background:#141414;color:#fff;width:100%;margin:5px 0}
+button{background:var(--gold);color:#17120a;border:0;font-weight:bold;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #39332a;padding:10px 0}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.item .grow{flex:1}.item small{color:#bbb}
+.actions{display:flex;gap:6px}.actions button{width:auto;padding:8px 12px}.danger{background:#a33;color:white}.secondary{background:#555;color:white}
+#msg{color:#f1d28e;white-space:pre-wrap}.hidden{display:none}
+label{color:#ccc;font-size:13px}
+</style></head><body>
+<header><h1>سيزل | لوحة التحكم</h1><div>إدارة أصناف المنيو</div></header>
+<main>
+<section class="panel" id="login">
+<h3>تسجيل دخول المدير</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">دخول</button><div id="loginMsg"></div>
+</section>
+<section id="app" class="hidden">
+<div class="panel"><div class="row"><button id="newBtn">إضافة صنف جديد</button><button class="secondary" id="refreshBtn">تحديث القائمة</button><button class="danger" id="logoutBtn">تسجيل خروج</button></div><div id="msg"></div></div>
+<section class="panel hidden" id="editor">
+<h3 id="formTitle">إضافة صنف</h3>
+<input id="pid" type="hidden">
+<label>اسم الصنف</label><input id="name" placeholder="مثال: برجر دجاج">
+<div class="row"><div><label>السعر بالريال</label><input id="price" type="number" step="0.01" min="0" placeholder="18"></div><div><label>القسم</label><input id="category" placeholder="مثال: البرجر"></div></div>
+<label>الوصف / المكونات</label><textarea id="description" rows="2" placeholder="اكتب المكونات أو الوصف"></textarea>
+<label>صورة الصنف (اختياري)</label><input id="photo" type="file" accept="image/*">
+<div class="row"><button id="saveBtn">حفظ الصنف</button><button class="secondary" id="cancelBtn">إلغاء</button></div>
+</section>
+<section class="panel"><h3>الأصناف</h3><div id="list">جاري التحميل...</div></section>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://sciaxbonlcqzfmubeojg.supabase.co";
+const SUPABASE_KEY="sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function msg(t){$('msg').textContent=t}
+async function sessionCheck(){const {data}=await db.auth.getSession();if(data.session)showApp()}
+function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');load()}
+$('loginBtn').onclick=async()=>{ $('loginMsg').textContent='جارٍ تسجيل الدخول...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent='تعذر الدخول: '+error.message;return}showApp()};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('refreshBtn').onclick=load;
+$('newBtn').onclick=()=>openEditor();
+$('cancelBtn').onclick=()=> $('editor').classList.add('hidden');
+function openEditor(p){$('editor').classList.remove('hidden');$('formTitle').textContent=p?'تعديل الصنف':'إضافة صنف جديد';$('pid').value=p?.id||'';$('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('description').value=p?.description||'';$('photo').value='';$('editor').scrollIntoView({behavior:'smooth'})}
+async function load(){msg('');$('list').textContent='جاري التحميل...';const {data,error}=await db.from('menu_products').select('*').order('created_at',{ascending:false});if(error){$('list').textContent='خطأ في تحميل الأصناف: '+error.message;return}
+$('list').innerHTML=(data||[]).map(p=>`<div class="item">${p.image_url?`<img src="${esc(p.image_url)}">`:''}<div class="grow"><b>${esc(p.name)}</b><br><small>${esc(p.category||'بدون قسم')} · ${p.price} ريال · ${p.is_available?'متاح':'غير متاح'}</small></div><div class="actions"><button data-edit="${p.id}">تعديل</button><button class="secondary" data-toggle="${p.id}" data-value="${p.is_available}">${p.is_available?'إخفاء':'إظهار'}</button><button class="danger" data-del="${p.id}">حذف</button></div></div>`).join('')||'لا توجد أصناف بعد.';
+(data||[]).forEach(p=>{const e=document.querySelector(`[data-edit="${p.id}"]`);if(e)e.onclick=()=>openEditor(p);const t=document.querySelector(`[data-toggle="${p.id}"]`);if(t)t.onclick=()=>toggle(p.id,!p.is_available);const d=document.querySelector(`[data-del="${p.id}"]`);if(d)d.onclick=()=>remove(p.id,p.name)});
+}
+async function save(){const id=$('pid').value;const name=$('name').value.trim();const price=Number($('price').value);const category=$('category').value.trim();if(!name||$('price').value===''||!Number.isFinite(price)||price<0){msg('اكتب اسم الصنف وسعرًا صحيحًا.');return}
+msg('جارٍ الحفظ...');let image_url=null;const file=$('photo').files[0];
+if(file){const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error:upErr}=await db.storage.from('Sizzel').upload(path,file,{upsert:false});if(upErr){msg('تعذر رفع الصورة: '+upErr.message+'\\nتأكد من أن اسم الحاوية Sizzel بالإنجليزية.');return}image_url=db.storage.from('Sizzel').getPublicUrl(path).data.publicUrl}
+const payload={name,price,category,description:$('description').value.trim(),...(image_url?{image_url}:{})};
+const result=id?await db.from('menu_products').update(payload).eq('id',id):await db.from('menu_products').insert(payload);
+if(result.error){msg('تعذر الحفظ: '+result.error.message);return}
+msg('تم حفظ الصنف.');$('editor').classList.add('hidden');load()
+}
+$('saveBtn').onclick=save;
+async function toggle(id,val){const {error}=await db.from('menu_products').update({is_available:val}).eq('id',id);if(error){msg(error.message);return}load()}
+async function remove(id,name){if(!confirm('حذف الصنف "'+name+'" نهائيًا؟'))return;const {error}=await db.from('menu_products').delete().eq('id',id);if(error){msg(error.message);return}msg('تم الحذف.');load()}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+sessionCheck();
+</script></body></html>
