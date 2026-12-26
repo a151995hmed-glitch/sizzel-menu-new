@@ -11,6 +11,7 @@
   :root {
     --bg: #0c0c0e;
     --surface: #151518;
+    --surface-hover: #1c1c21;
     --card-border: rgba(215, 169, 75, 0.16);
     --gold: #d7a94b;
     --gold-light: #f3d285;
@@ -20,7 +21,10 @@
     --radius: 18px;
   }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
 
   body {
     margin: 0;
@@ -33,11 +37,13 @@
     flex-direction: column;
   }
 
+  /* Header */
   header {
     text-align: center;
     padding: 36px 16px 26px;
     background: linear-gradient(180deg, #1b150c 0%, var(--bg) 100%);
     border-bottom: 1px solid rgba(215, 169, 75, 0.22);
+    position: relative;
   }
 
   .brand-badge {
@@ -49,6 +55,7 @@
     color: var(--gold-light);
     font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0.5px;
     margin-bottom: 10px;
   }
 
@@ -62,23 +69,40 @@
     background-clip: text;
   }
 
-  header p { margin: 8px 0 0; color: var(--text-muted); font-size: 15px; font-weight: 600; }
+  header p {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 600;
+  }
 
-  main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; flex: 1; }
+  /* Main Container */
+  main {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+    flex: 1;
+  }
 
+  /* Sticky Search & Categories Bar */
   .controls-wrap {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(12, 12, 14, 0.9);
+    background: rgba(12, 12, 14, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    margin: 0 -16px 20px;
+    margin: 0 -16px 18px;
     padding: 12px 16px 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  .search-box { max-width: 480px; margin: 0 auto 12px; position: relative; }
+  .search-box {
+    max-width: 480px;
+    margin: 0 auto 12px;
+    position: relative;
+  }
 
   .search-box input {
     width: 100%;
@@ -90,14 +114,44 @@
     font-family: inherit;
     font-size: 14px;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
-  .search-box input::placeholder { color: var(--text-muted); }
-  .search-box input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(215, 169, 75, 0.15); }
-  .search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--gold); pointer-events: none; }
+  .search-box input::placeholder {
+    color: var(--text-muted);
+  }
 
-  nav { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
+  .search-box input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(215, 169, 75, 0.15);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  nav {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+  }
+
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
 
   nav button {
     white-space: nowrap;
@@ -106,11 +160,14 @@
     color: var(--gold-light);
     border-radius: 999px;
     padding: 9px 18px;
-    font-family: inherit;
     font-size: 14px;
     font-weight: 700;
-    cursor: pointer;
     transition: all 0.22s ease;
+  }
+
+  nav button:hover {
+    border-color: var(--gold);
+    background: rgba(215, 169, 75, 0.12);
   }
 
   nav button.active {
@@ -120,22 +177,11 @@
     box-shadow: 0 4px 16px var(--gold-glow);
   }
 
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 26px 0 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(215, 169, 75, 0.25);
-    color: var(--gold-light);
-    font-size: 20px;
-    font-weight: 800;
-  }
-
+  /* Grid & Cards */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+    gap: 18px;
   }
 
   .item {
@@ -146,19 +192,21 @@
     display: flex;
     flex-direction: column;
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 290px;
   }
 
   .item:hover {
     transform: translateY(-4px);
-    border-color: rgba(215, 169, 75, 0.55);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    border-color: rgba(215, 169, 75, 0.5);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(215, 169, 75, 0.08);
   }
 
   .img-wrap {
     position: relative;
     width: 100%;
-    height: 170px;
-    background: #1d1a14;
+    height: 185px;
+    background: #1f1f24;
     overflow: hidden;
   }
 
@@ -170,7 +218,9 @@
     transition: transform 0.4s ease;
   }
 
-  .item:hover .img-wrap img { transform: scale(1.06); }
+  .item:hover .img-wrap img {
+    transform: scale(1.06);
+  }
 
   .img-placeholder {
     width: 100%;
@@ -178,55 +228,99 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 46px;
-    background: linear-gradient(135deg, #1b1812 0%, #262015 100%);
+    background: linear-gradient(135deg, #1b1812 0%, #241f15 100%);
+    color: rgba(215, 169, 75, 0.45);
+    font-size: 38px;
   }
 
   .price-badge {
     position: absolute;
     bottom: 10px;
     left: 10px;
-    background: rgba(15, 12, 8, 0.9);
+    background: rgba(15, 12, 8, 0.88);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--gold);
     color: var(--gold-light);
     font-weight: 800;
-    font-size: 13px;
+    font-size: 14px;
     padding: 4px 12px;
     border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
-  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
-  .info h3 { margin: 0 0 6px; color: var(--text); font-size: 17px; font-weight: 700; }
-  .desc { color: var(--text-muted); font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
+  .info {
+    padding: 15px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .info h3 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-line;
+    margin-bottom: 10px;
+  }
 
   .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-top: auto;
     padding-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
 
   .cat-tag {
     font-size: 11px;
     color: var(--gold);
     background: rgba(215, 169, 75, 0.1);
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 6px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
-  .addons-banner {
-    margin-top: 30px;
-    padding: 16px 20px;
-    border-radius: var(--radius);
-    background: linear-gradient(135deg, rgba(215, 169, 75, 0.14), rgba(215, 169, 75, 0.04));
-    border: 1px solid rgba(215, 169, 75, 0.35);
-    text-align: center;
+  .price-inline {
     color: var(--gold-light);
-    font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  /* Status & Buttons */
+  #status {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px 12px;
+    font-size: 15px;
+  }
+
+  .action-btn {
+    display: block;
+    margin: 22px auto 0;
+    background: linear-gradient(135deg, #e5bc62 0%, #c89635 100%);
+    color: #141008;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 28px;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px var(--gold-glow);
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
   }
 
   footer {
@@ -237,15 +331,36 @@
     background: #09090b;
     font-size: 13px;
   }
-  footer strong { color: var(--gold-light); }
-  .empty { text-align: center; color: var(--text-muted); padding: 32px 12px; font-size: 15px; }
 
-  @media (max-width: 520px) {
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .img-wrap { height: 130px; }
-    .info { padding: 11px 12px; }
-    .info h3 { font-size: 14px; }
-    .desc { font-size: 11.5px; }
+  footer strong {
+    color: var(--gold-light);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 480px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .img-wrap {
+      height: 135px;
+    }
+    .info {
+      padding: 11px 12px 12px;
+    }
+    .info h3 {
+      font-size: 15px;
+    }
+    .desc {
+      font-size: 12px;
+    }
+    .price-badge {
+      font-size: 12px;
+      padding: 3px 9px;
+    }
   }
 </style>
 </head>
@@ -261,16 +376,16 @@
   <div class="controls-wrap">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="search" type="search" placeholder="ابحث عن صنف أو مشروب أو نكهة شيشة..." aria-label="بحث في المنيو">
+      <input id="search" type="search" placeholder="ابحث عن طبق أو مشروب أو نكهة شيشة..." aria-label="بحث في المنيو">
     </div>
     <nav id="categories" aria-label="الأقسام"></nav>
   </div>
 
-  <div id="menu-container"></div>
+  <div id="status" role="status">جاري تحميل المنيو...</div>
+  <button id="retry" class="action-btn" hidden>إعادة المحاولة</button>
 
-  <div class="addons-banner">
-    ⭐ الإضافات: أي إضافة بـ 3 ريال ⭐
-  </div>
+  <section class="grid" id="items"></section>
+  <button id="more" class="action-btn" hidden>عرض المزيد</button>
 </main>
 
 <footer>
@@ -278,196 +393,205 @@
 </footer>
 
 <script>
-// مسار صور الأقسام: ضع الصور داخل مجلد images بجانب ملف index.html بنفس الأسماء
-const sectionImages = {
-  'الكريب': 'images/crepe.jpg',
-  'البرجر': 'images/burger.jpg',
-  'البيتزا': 'images/pizza.jpg',
-  'المناقيش': 'images/manakeesh.jpg',
-  'اسناكس وبطاطس': 'images/snacks.jpg',
-  'الشيشة': 'images/shisha.jpg',
-  'عصائر فريش': 'images/juices.jpg',
-  'ميلك شيك وسموزي': 'images/milkshake.jpg',
-  'بارد وطاقة وموهيتو': 'images/cold-drinks.jpg',
-  'مشروبات حارة': 'images/hot-drinks.jpg',
-  'القهوة': 'images/coffee.jpg'
-};
+const base = 'https://sciaxbonlcqzfmubeojg.supabase.co/rest/v1/';
+const key = 'sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1';
+const $ = id => document.getElementById(id);
 
-const menuData = [
-  // الكريب
-  { category: 'الكريب', icon: '🥞', name: 'كريب استربس', price: '19 ريال', desc: 'جبنة موتزاريلا + فلفل أخضر + زيتون + بطاطس + كاتشب + مايونيز' },
-  { category: 'الكريب', icon: '🥞', name: 'كريب مسحب', price: '18 ريال', desc: 'جبنة موتزاريلا + فلفل أخضر + زيتون + بطاطس + كاتشب + مايونيز' },
-  { category: 'الكريب', icon: '🥞', name: 'كريب دجاج', price: '21 ريال', desc: 'جبنة موتزاريلا + فلفل أخضر + زيتون + بطاطس + كاتشب + مايونيز' },
+let products = [];
+let cats = [];
+let chosen = '';
+let searchTerm = '';
+const cacheKey = 'sizzel-menu-v6';
+let limit = 16;
 
-  // البرجر
-  { category: 'البرجر', icon: '🍔', name: 'برجر دجاج', price: '18 ريال', desc: 'دجاج + خس + جبنة + طماطم + صوص البرجر (هالبينو، ديناميت، باربكيو)' },
-  { category: 'البرجر', icon: '🍔', name: 'برجر لحم', price: '20 ريال', desc: 'لحم + خس + جبنة + طماطم + صوص البرجر (هالبينو، ديناميت، باربكيو)' },
-
-  // البيتزا
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا خضار', price: '15 ريال', desc: 'صلصة بيتزا، جبنة موتزاريلا، فلفل أخضر، طماطم' },
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا دجاج رانش', price: '19 ريال', desc: 'صلصة بيتزا، قطع دجاج مشوي، جبنة موتزاريلا، صوص رانش' },
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا دجاج ديناميت', price: '19 ريال', desc: 'صلصة بيتزا، قطع دجاج مقرمش، موتزاريلا، صوص ديناميت حار' },
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا مارجريتا', price: '18 ريال', desc: 'صلصة طماطم غنية، جبنة موتزاريلا' },
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا عش البلبل عسل', price: '18 ريال', desc: 'لبنة فاخرة، عسل طبيعي، جبنة موتزاريلا' },
-  { category: 'البيتزا', icon: '🍕', name: 'بيتزا عش البلبل نوتيلا', price: '20 ريال', desc: 'نوتيلا، لبنة، جبنة موتزاريلا، عسل' },
-
-  // المناقيش
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش زعتر', price: '8 ريال', desc: 'مخبوزة طازجة بالفرن' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش لبنه', price: '8 ريال', desc: 'لبنة فاخرة طازجة' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش لبنه زعتر', price: '10 ريال', desc: 'مزيج اللبنة والزعتر' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش جبنه عسل', price: '10 ريال', desc: 'جبنة ذائبة مع العسل الطبيعي' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش جبنه عكاوي', price: '10 ريال', desc: 'جبنة عكاوي أصيلة' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش ميكس أجبان', price: '14 ريال', desc: 'تشكيلة أجبان فاخرة' },
-  { category: 'المناقيش', icon: '🫓', name: 'مناقيش سبانخ', price: '8 ريال', desc: 'حشوة سبانخ متبلة طازجة' },
-
-  // اسناكس وبطاطس
-  { category: 'اسناكس وبطاطس', icon: '🍗', name: 'بوكس مسحب', price: '15 ريال', desc: 'قطع مسحب دجاج مقرمشة مع الصوص' },
-  { category: 'اسناكس وبطاطس', icon: '🍗', name: 'بوكس استربس', price: '15 ريال', desc: 'قطع استربس دجاج مقرمشة مع الصوص' },
-  { category: 'اسناكس وبطاطس', icon: '🍟', name: 'بطاطس كرسبي', price: '12 ريال', desc: 'بطاطس مقرمشة ذهبية' },
-  { category: 'اسناكس وبطاطس', icon: '🍟', name: 'بطاطس شيدر', price: '10 ريال', desc: 'بطاطس مغطاة بصوص جبن الشيدر' },
-  { category: 'اسناكس وبطاطس', icon: '🍟', name: 'بطاطس ساده', price: '7 ريال', desc: 'بطاطس مقلية طازجة' },
-
-  // الشيشة (49 ريال)
-  { category: 'الشيشة', icon: '💨', name: 'شيشة تفاحتين', price: '49 ريال', desc: 'نكهة التفاحتين الفاخرة، تحضير خاص وسحب ناعم' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة عنب نعناع', price: '49 ريال', desc: 'مزيج العنب المنعش مع النعناع الطازج' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة ليمون نعناع', price: '49 ريال', desc: 'نكهة الليمون والنعناع المنعشة' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة ميكس سيزل', price: '49 ريال', desc: 'خلطة سيزل الخاصة بنكهات متوازنة' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة بلوبيري', price: '49 ريال', desc: 'نكهة التوت الأزرق الغنية' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة خوخ', price: '49 ريال', desc: 'نكهة الخوخ الطبيعية الناعمة' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة بطيخ نعناع', price: '49 ريال', desc: 'بطيخ بارد مع لمسة نعناع' },
-  { category: 'الشيشة', icon: '💨', name: 'شيشة علكة نعناع', price: '49 ريال', desc: 'نكهة العلكة الكلاسيكية مع النعناع' },
-
-  // عصائر فريش
-  { category: 'عصائر فريش', icon: '🥤', name: 'موز بالحليب', price: '12 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'ليمون نعناع', price: '12 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'مانجو', price: '15 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'فراولة', price: '15 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'جوافة', price: '15 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'كركديه', price: '10 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'أفوكادو', price: '15 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'أفوكادو مكسرات', price: '18 ريال', desc: '' },
-  { category: 'عصائر فريش', icon: '🥤', name: 'ميكسات', price: '22 ريال', desc: '' },
-
-  // ميلك شيك وسموزي
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك مانجو', price: '17 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك فراولة', price: '17 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك بلوبيري', price: '17 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك شوكلت', price: '17 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك لوتس', price: '20 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك أوريو', price: '20 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🧋', name: 'ميلك شيك اسبيشيال Sizzel', price: '28 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🍹', name: 'سموزي مانجو', price: '12 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🍹', name: 'سموزي فراولة', price: '12 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🍹', name: 'سموزي باشن فروت', price: '12 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🍹', name: 'سموزي بلوبيري', price: '12 ريال', desc: '' },
-  { category: 'ميلك شيك وسموزي', icon: '🍹', name: 'سموزي ميكس', price: '15 ريال', desc: '' },
-
-  // مشروبات باردة وطاقة وموهيتو
-  { category: 'بارد وطاقة وموهيتو', icon: '🧊', name: 'بيبسي / دايت / 7up / ميرندا / حمضيات', price: '8 ريال', desc: 'مشروبات غازية باردة' },
-  { category: 'بارد وطاقة وموهيتو', icon: '⚡', name: 'ريد بول', price: '20 ريال', desc: 'مشروب طاقة' },
-  { category: 'بارد وطاقة وموهيتو', icon: '⚡', name: 'كود ريد', price: '15 ريال', desc: 'مشروب طاقة' },
-  { category: 'بارد وطاقة وموهيتو', icon: '⚡', name: 'ريتا', price: '8 ريال', desc: 'مشروب طاقة' },
-  { category: 'بارد وطاقة وموهيتو', icon: '🍸', name: 'موهيتو', price: '12 ريال', desc: '' },
-  { category: 'بارد وطاقة وموهيتو', icon: '🍸', name: 'موهيتو + طاقة', price: '25 ريال', desc: '' },
-  { category: 'بارد وطاقة وموهيتو', icon: '🍰', name: 'حلا', price: '15 ريال', desc: '' },
-  { category: 'بارد وطاقة وموهيتو', icon: '🍓', name: 'فروت سلاط', price: 'S 10 | L 18 | اسبيشيال 25 ريال', desc: 'سلطة فواكه طازجة' },
-
-  // مشروبات حارة
-  { category: 'مشروبات حارة', icon: '☕', name: 'شاي / شاي أخضر / ينسون / نعناع / كركديه', price: '8 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '☕', name: 'قرفة / زنجبيل', price: '8 | حليب 10 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '☕', name: 'هوت شوكلت', price: '15 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '☕', name: 'سحلب مكسرات / شيكولاتة', price: '12 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '☕', name: 'سحلب فواكه', price: '15 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '🫖', name: 'إبريق شاي / إبريق مغربي', price: '20 ريال', desc: '' },
-  { category: 'مشروبات حارة', icon: '☕', name: 'هوت سيدر', price: '10 ريال', desc: '' },
-
-  // قهوة ساخنة وباردة
-  { category: 'القهوة', icon: '☕', name: 'قهوة تركي', price: 'S 10 | D 15 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'قهوة فرنسي', price: '12 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'V60 ساخن', price: '15 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'إسبريسو', price: 'S 10 | D 15 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'كابتشينو / لاتيه / كورتادو / فلات وايت', price: '16 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'اسبانيش لاتيه / موكا', price: '18 ريال', desc: '' },
-  { category: 'القهوة', icon: '☕', name: 'مكياتو / أمريكانو', price: '12 ريال', desc: '' },
-  { category: 'القهوة', icon: '🧊', name: 'أمريكانو بارد / V60 بارد', price: '15 ريال', desc: '' },
-  { category: 'القهوة', icon: '🧊', name: 'لاتيه بارد', price: '16 ريال', desc: '' },
-  { category: 'القهوة', icon: '🧊', name: 'اسبانيش لاتيه بارد / موكا بارد', price: '18 ريال', desc: '' }
+// قسم الشيشة المضاف افتراضياً بسعر 49 ريال إذا لم يكن موجوداً في قاعدة البيانات
+const defaultShishaItems = [
+  { name: 'شيشة تفاحتين', category: 'الشيشة', price: 49, description: 'نكهة التفاحتين الفاخرة، تحضير خاص وسحب ناعم.', image_url: '' },
+  { name: 'شيشة عنب نعناع', category: 'الشيشة', price: 49, description: 'مزيج العنب المنعش مع أوراق النعناع الطازج.', image_url: '' },
+  { name: 'شيشة ليمون نعناع', category: 'الشيشة', price: 49, description: 'نكهة الليمون والنعناع المنعشة.', image_url: '' },
+  { name: 'شيشة ميكس سيزل', category: 'الشيشة', price: 49, description: 'خلطة سيزل الخاصة بنكهات مميزة ومتوازنة.', image_url: '' },
+  { name: 'شيشة بلوبيري', category: 'الشيشة', price: 49, description: 'نكهة التوت الأزرق الغنية.', image_url: '' },
+  { name: 'شيشة خوخ', category: 'الشيشة', price: 49, description: 'نكهة الخوخ الطبيعية الناعمة.', image_url: '' },
+  { name: 'شيشة بطيخ نعناع', category: 'الشيشة', price: 49, description: 'بطيخ بارد مع لمسة نعناع.', image_url: '' },
+  { name: 'شيشة علكة نعناع', category: 'الشيشة', price: 49, description: 'نكهة العلكة الكلاسيكية مع النعناع.', image_url: '' }
 ];
 
-const categories = ['الكل', ...new Set(menuData.map(item => item.category))];
-let selectedCat = 'الكل';
-let searchTerm = '';
-
-const navEl = document.getElementById('categories');
-const containerEl = document.getElementById('menu-container');
-const searchEl = document.getElementById('search');
-
-function renderNav() {
-  navEl.innerHTML = '';
-  categories.forEach(cat => {
-    const btn = document.createElement('button');
-    btn.textContent = cat;
-    btn.className = cat === selectedCat ? 'active' : '';
-    btn.onclick = () => { selectedCat = cat; renderNav(); renderMenu(); };
-    navEl.appendChild(btn);
-  });
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function renderMenu() {
-  const q = searchTerm.trim().toLowerCase();
-  const filtered = menuData.filter(item => {
-    const matchCat = selectedCat === 'الكل' || item.category === selectedCat;
-    const matchSearch = !q ||
-      item.name.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      (item.desc || '').toLowerCase().includes(q);
-    return matchCat && matchSearch;
-  });
+function safeUrl(v) {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
 
-  if (!filtered.length) {
-    containerEl.innerHTML = '<div class="empty">لا توجد أصناف مطابقة للبحث.</div>';
-    return;
+async function query(path) {
+  const r = await fetch(base + path, { headers: { apikey: key }, cache: 'no-store' });
+  if (!r.ok) throw Error('تعذر تحميل البيانات');
+  return r.json();
+}
+
+function description(p) {
+  for (const v of [p.description, p.product_description, p.ingredients, p.details, p.desc]) {
+    if (typeof v === 'string' && v.trim()) return v.trim();
+    if (Array.isArray(v) && v.length) return v.join('، ');
+  }
+  return '';
+}
+
+function getMergedProducts() {
+  const hasShisha = products.some(p => (p.category || '').includes('شيش') || (p.category || '').includes('الشيشة'));
+  return hasShisha ? products : [...products, ...defaultShishaItems];
+}
+
+function getIconForCategory(cat) {
+  const c = String(cat || '');
+  if (c.includes('شيش')) return '💨';
+  if (c.includes('كوفي') || c.includes('قهو')) return '☕';
+  if (c.includes('برجر')) return '🍔';
+  if (c.includes('بيتزا')) return '🍕';
+  if (c.includes('كريب')) return '🥞';
+  if (c.includes('مناقيش')) return ' flatbread';
+  if (c.includes('عصائر') || c.includes('سموزي') || c.includes('ميلك') || c.includes('موهيتو')) return '🥤';
+  if (c.includes('بطاطس') || c.includes('اسناكس')) return '🍟';
+  return '🍽️';
+}
+
+function render() {
+  const allProducts = getMergedProducts();
+  const baseNames = cats === null
+    ? [...new Set(allProducts.map(p => p.category).filter(Boolean))]
+    : cats.map(c => c.name);
+
+  if (!baseNames.some(n => (n || '').includes('شيش'))) {
+    baseNames.push('الشيشة');
   }
 
-  const grouped = {};
-  filtered.forEach(item => {
-    if (!grouped[item.category]) grouped[item.category] = [];
-    grouped[item.category].push(item);
+  const ordered = [...new Set(baseNames)];
+  const coffee = ordered.find(n => n.replace(/[\sـ]/g, '') === 'مشروباتالكوفي');
+  if (coffee) {
+    ordered.splice(ordered.indexOf(coffee), 1);
+    ordered.unshift(coffee);
+  }
+
+  if (!chosen || (chosen !== '__all__' && !ordered.includes(chosen))) {
+    chosen = ordered[0] || '__all__';
+  }
+
+  // Build categories nav
+  $('categories').innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.textContent = 'الكل';
+  allBtn.className = chosen === '__all__' ? 'active' : '';
+  allBtn.onclick = () => { chosen = '__all__'; limit = 16; render(); };
+  $('categories').appendChild(allBtn);
+
+  for (const name of ordered) {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = name === chosen ? 'active' : '';
+    b.onclick = () => { chosen = name; limit = 16; render(); };
+    $('categories').appendChild(b);
+  }
+
+  // Filter items
+  const allowed = new Set(ordered);
+  const q = searchTerm.trim().toLowerCase();
+  const rows = allProducts.filter(p => {
+    const inAllowed = (cats === null || allowed.has(p.category) || p.category === 'الشيشة');
+    const inCat = chosen === '__all__' || p.category === chosen;
+    const matchSearch = !q ||
+      String(p.name || '').toLowerCase().includes(q) ||
+      String(p.category || '').toLowerCase().includes(q) ||
+      description(p).toLowerCase().includes(q);
+    return inAllowed && inCat && matchSearch;
   });
 
-  containerEl.innerHTML = Object.entries(grouped).map(([cat, items]) => `
-    <section>
-      <h2 class="section-title">${items[0].icon} ${cat}</h2>
-      <div class="grid">
-        ${items.map(p => {
-          const imgPath = p.image || sectionImages[p.category] || '';
-          const mediaHtml = imgPath
-            ? `<img src="${imgPath}" alt="${p.name}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\'img-placeholder\'>${p.icon}</div><span class=\'price-badge\'>${p.price}</span>'">`
-            : `<div class="img-placeholder">${p.icon}</div>`;
-          return `
-            <article class="item">
-              <div class="img-wrap">
-                ${mediaHtml}
-                <span class="price-badge">${p.price}</span>
-              </div>
-              <div class="info">
-                <h3>${p.name}</h3>
-                ${p.desc ? `<div class="desc">${p.desc}</div>` : ''}
-                <div class="meta-row">
-                  <span class="cat-tag">${p.category}</span>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join('')}
-      </div>
-    </section>
-  `).join('');
+  $('items').innerHTML = rows.slice(0, limit).map((p, i) => {
+    const img = safeUrl(p.image_url);
+    const desc = description(p);
+    const isShisha = (p.category || '').includes('شيش');
+    const priceVal = p.price ?? (isShisha ? 49 : '');
+    const mediaHtml = img
+      ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async" onerror="this.parentElement.innerHTML='<div class=\'img-placeholder\'>${isShisha ? '💨' : '🍽️'}</div>'">`
+      : `<div class="img-placeholder">${isShisha ? '💨' : '🍽️'}</div>`;
+
+    return `
+      <article class="item">
+        <div class="img-wrap">
+          ${mediaHtml}
+          <span class="price-badge">${esc(priceVal)} ريال</span>
+        </div>
+        <div class="info">
+          <div>
+            <h3>${esc(p.name)}</h3>
+            ${desc ? `<div class="desc">${esc(desc)}</div>` : ''}
+          </div>
+          <div class="meta-row">
+            <span class="cat-tag">${esc(p.category || 'منيو سيزل')}</span>
+            <span class="price-inline">${esc(priceVal)} ر.س</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  $('more').hidden = rows.length <= limit;
+  $('status').textContent = rows.length ? '' : 'لا توجد أصناف مطابقة للبحث في هذا القسم.';
 }
 
-searchEl.addEventListener('input', e => { searchTerm = e.target.value; renderMenu(); });
-renderNav();
-renderMenu();
+$('more').onclick = () => {
+  limit += 16;
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+};
+
+$('search').oninput = (e) => {
+  searchTerm = e.target.value;
+  limit = 16;
+  render();
+};
+
+async function load() {
+  $('retry').hidden = true;
+  if (!products.length) $('status').textContent = 'جاري تحميل المنيو...';
+  try {
+    const [p, c] = await Promise.all([
+      query('menu_products?select=*&is_available=eq.true&order=created_at.asc'),
+      query('menu_categories?select=*&is_visible=eq.true&order=sort_order.asc').catch(() => null)
+    ]);
+    const changed = JSON.stringify([products, cats]) !== JSON.stringify([p, c]);
+    products = p;
+    cats = c;
+    if (changed) render();
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ p, c, t: Date.now() }));
+    } catch {}
+  } catch (e) {
+    render();
+    $('status').textContent = products.length
+      ? 'تعذر التحديث، المعروض آخر نسخة محفوظة.'
+      : 'تعذر الاتصال بالإنترنت — تم عرض قسم الشيشة المضاف افتراضياً.';
+    $('retry').hidden = false;
+  }
+}
+
+try {
+  const v = JSON.parse(localStorage.getItem(cacheKey) || localStorage.getItem('sizzel-menu-v5') || 'null');
+  if (v && Array.isArray(v.p) && Date.now() - v.t < 86400000) {
+    products = v.p;
+    cats = v.c;
+    render();
+  }
+} catch {}
+
+$('retry').onclick = load;
+load();
 </script>
 </body>
 </html>
