@@ -1,0 +1,11 @@
+{
+  "name": "سيزل | تطبيق التحكم",
+  "short_name": "سيزل تحكم",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#241d12",
+  "lang": "ar",
+  "dir": "rtl"
+}

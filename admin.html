@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سيزل | لوحة التحكم</title>
+<title>سيزل | تطبيق التحكم</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#241d12"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#111;--panel:#1e1e1e;--gold:#d7a94b;--muted:#aaa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
@@ -15,7 +16,7 @@ button{background:var(--gold);color:#17120a;border:0;font-weight:bold;cursor:poi
 .item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.item .grow{flex:1}.item small{color:#bbb}
 .actions{display:flex;gap:6px}.actions button{width:auto;padding:8px 12px}.danger{background:#a33;color:white}.secondary{background:#555;color:white}
 #msg{color:#f1d28e;white-space:pre-wrap}.hidden{display:none}
-label{color:#ccc;font-size:13px}
+label{color:#ccc;font-size:13px}.hint{color:#aaa;font-size:13px}.catrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #39332a;flex-wrap:wrap}.catrow b{flex:1;min-width:110px}.catrow button{width:auto;padding:8px 10px;margin:2px}.catrow .off{background:#555;color:white}
 </style></head><body>
 <header><h1>سيزل | لوحة التحكم</h1><div>إدارة أصناف المنيو</div></header>
 <main>
@@ -36,6 +37,7 @@ label{color:#ccc;font-size:13px}
 <label>صورة الصنف (اختياري)</label><input id="photo" type="file" accept="image/*">
 <div class="row"><button id="saveBtn">حفظ الصنف</button><button class="secondary" id="cancelBtn">إلغاء</button></div>
 </section>
+<section class="panel" id="categoryPanel"><h3>إدارة الأقسام</h3><div class="row"><input id="newCategory" placeholder="اسم القسم الجديد"><button id="addCategoryBtn">إضافة قسم</button></div><p class="hint">استخدم ↑ و ↓ لترتيب الأقسام. إخفاء القسم يخفيه من المنيو دون حذف أصنافه.</p><div id="categoryList">جاري تحميل الأقسام...</div></section>
 <section class="panel"><h3>الأصناف</h3><div id="list">جاري التحميل...</div></section>
 </section>
 </main>
@@ -54,10 +56,37 @@ $('refreshBtn').onclick=load;
 $('newBtn').onclick=()=>openEditor();
 $('cancelBtn').onclick=()=> $('editor').classList.add('hidden');
 function openEditor(p){$('editor').classList.remove('hidden');$('formTitle').textContent=p?'تعديل الصنف':'إضافة صنف جديد';$('pid').value=p?.id||'';$('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('description').value=p?.description||'';$('photo').value='';$('editor').scrollIntoView({behavior:'smooth'})}
-async function load(){msg('');$('list').textContent='جاري التحميل...';const {data,error}=await db.from('menu_products').select('*').order('created_at',{ascending:false});if(error){$('list').textContent='خطأ في تحميل الأصناف: '+error.message;return}
+async function load(){msg('');$('list').textContent='جاري التحميل...';const {data,error}=await db.from('menu_products').select('*').order('created_at',{ascending:false});if(error){$('list').textContent='خطأ في تحميل الأصناف: '+error.message;return} await loadCategories(data||[]);
 $('list').innerHTML=(data||[]).map(p=>`<div class="item">${p.image_url?`<img src="${esc(p.image_url)}">`:''}<div class="grow"><b>${esc(p.name)}</b><br><small>${esc(p.category||'بدون قسم')} · ${p.price} ريال · ${p.is_available?'متاح':'غير متاح'}</small></div><div class="actions"><button data-edit="${p.id}">تعديل</button><button class="secondary" data-toggle="${p.id}" data-value="${p.is_available}">${p.is_available?'إخفاء':'إظهار'}</button><button class="danger" data-del="${p.id}">حذف</button></div></div>`).join('')||'لا توجد أصناف بعد.';
 (data||[]).forEach(p=>{const e=document.querySelector(`[data-edit="${p.id}"]`);if(e)e.onclick=()=>openEditor(p);const t=document.querySelector(`[data-toggle="${p.id}"]`);if(t)t.onclick=()=>toggle(p.id,!p.is_available);const d=document.querySelector(`[data-del="${p.id}"]`);if(d)d.onclick=()=>remove(p.id,p.name)});
 }
+let categories=[];
+async function loadCategories(products){
+ const box=$('categoryList');
+ const {data,error}=await db.from('menu_categories').select('*').order('sort_order',{ascending:true});
+ if(error){box.innerHTML='<p>جدول الأقسام غير مفعّل بعد. نفّذ ملف setup-categories.sql المرفق مرة واحدة في Supabase.</p>';return}
+ categories=data||[];
+ if(!categories.length && products.length){
+   const names=[...new Set(products.map(p=>(p.category||'').trim()).filter(Boolean))];
+   if(names.length){const rows=names.map((name,i)=>({name,sort_order:i,is_visible:true}));const ins=await db.from('menu_categories').insert(rows);if(!ins.error){const again=await db.from('menu_categories').select('*').order('sort_order');categories=again.data||[];}}
+ }
+ renderCategories();
+}
+function renderCategories(){
+ $('categoryList').innerHTML=categories.map((c,i)=>`<div class="catrow"><b>${esc(c.name)}</b><button class="secondary" data-up="${c.id}" ${i===0?'disabled':''}>↑</button><button class="secondary" data-down="${c.id}" ${i===categories.length-1?'disabled':''}>↓</button><button class="secondary" data-ren="${c.id}">تعديل الاسم</button><button class="${c.is_visible?'off':''}" data-vis="${c.id}" data-state="${c.is_visible}">${c.is_visible?'إخفاء':'إظهار'}</button><button class="danger" data-cdel="${c.id}">حذف</button></div>`).join('')||'لا توجد أقسام بعد.';
+ categories.forEach((c,i)=>{
+  const up=document.querySelector(`[data-up="${c.id}"]`);if(up)up.onclick=()=>moveCategory(i,-1);
+  const down=document.querySelector(`[data-down="${c.id}"]`);if(down)down.onclick=()=>moveCategory(i,1);
+  const ren=document.querySelector(`[data-ren="${c.id}"]`);if(ren)ren.onclick=()=>renameCategory(c);
+  const vis=document.querySelector(`[data-vis="${c.id}"]`);if(vis)vis.onclick=()=>toggleCategory(c,!c.is_visible);
+  const del=document.querySelector(`[data-cdel="${c.id}"]`);if(del)del.onclick=()=>deleteCategory(c);
+ });
+}
+$('addCategoryBtn').onclick=async()=>{const name=$('newCategory').value.trim();if(!name)return msg('اكتب اسم القسم أولاً.');if(categories.some(c=>c.name===name))return msg('القسم موجود بالفعل.');const {error}=await db.from('menu_categories').insert({name,sort_order:categories.length,is_visible:true});if(error)return msg('تعذر إضافة القسم: '+error.message);$('newCategory').value='';msg('تمت إضافة القسم.');load()};
+async function renameCategory(c){const name=prompt('اكتب الاسم الجديد للقسم:',c.name);if(!name||!name.trim()||name.trim()===c.name)return;const next=name.trim();const a=await db.from('menu_categories').update({name:next}).eq('id',c.id);if(a.error)return msg(a.error.message);const b=await db.from('menu_products').update({category:next}).eq('category',c.name);if(b.error)return msg('تم تغيير اسم القسم، لكن تعذر تحديث بعض الأصناف: '+b.error.message);msg('تم تعديل اسم القسم والأصناف التابعة له.');load()}
+async function toggleCategory(c,val){const {error}=await db.from('menu_categories').update({is_visible:val}).eq('id',c.id);if(error)return msg(error.message);load()}
+async function deleteCategory(c){const {count,error}=await db.from('menu_products').select('id',{count:'exact',head:true}).eq('category',c.name);if(error)return msg(error.message);if(count>0)return msg('لا يمكن حذف قسم يحتوي على أصناف. انقل أصنافه إلى قسم آخر أولاً.');if(!confirm('حذف القسم '+c.name+'؟'))return;const r=await db.from('menu_categories').delete().eq('id',c.id);if(r.error)return msg(r.error.message);load()}
+async function moveCategory(index,delta){const next=index+delta;if(next<0||next>=categories.length)return;const arr=[...categories];[arr[index],arr[next]]=[arr[next],arr[index]];for(let i=0;i<arr.length;i++){const {error}=await db.from('menu_categories').update({sort_order:i}).eq('id',arr[i].id);if(error)return msg('تعذر حفظ الترتيب: '+error.message)}load()}
 async function save(){const id=$('pid').value;const name=$('name').value.trim();const price=Number($('price').value);const category=$('category').value.trim();if(!name||$('price').value===''||!Number.isFinite(price)||price<0){msg('اكتب اسم الصنف وسعرًا صحيحًا.');return}
 msg('جارٍ الحفظ...');let image_url=null;const file=$('photo').files[0];
 if(file){const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error:upErr}=await db.storage.from('Sizzel').upload(path,file,{upsert:false});if(upErr){msg('تعذر رفع الصورة: '+upErr.message+'\\nتأكد من أن اسم الحاوية Sizzel بالإنجليزية.');return}image_url=db.storage.from('Sizzel').getPublicUrl(path).data.publicUrl}
@@ -70,5 +99,6 @@ $('saveBtn').onclick=save;
 async function toggle(id,val){const {error}=await db.from('menu_products').update({is_available:val}).eq('id',id);if(error){msg(error.message);return}load()}
 async function remove(id,name){if(!confirm('حذف الصنف "'+name+'" نهائيًا؟'))return;const {error}=await db.from('menu_products').delete().eq('id',id);if(error){msg(error.message);return}msg('تم الحذف.');load()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 sessionCheck();
 </script></body></html>

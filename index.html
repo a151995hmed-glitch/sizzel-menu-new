@@ -1,57 +1,55 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#11100d"><title>مقهى ومطعم سيزل</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيزل | المنيو</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#11100d;color:#f7e6c2;font-family:Tahoma,Arial,sans-serif}
-header{text-align:center;padding:26px 12px 18px;background:linear-gradient(135deg,#241d12,#090909);border-bottom:1px solid #a9823e}
-h1{margin:0;color:#e9bd65;font-size:clamp(26px,6vw,38px)}header p{margin:8px 0 0;color:#c9b58e}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 9px;position:sticky;top:0;background:#15130f;z-index:5;border-bottom:1px solid #5e4928}
-nav a{color:#f3d18b;text-decoration:none;border:1px solid #806333;border-radius:20px;padding:8px 11px;font-size:14px}
-main{max-width:850px;margin:auto;padding:14px 12px 35px}
-.section{margin:14px 0 20px;scroll-margin-top:120px;border:1px solid #806333;border-radius:13px;overflow:hidden;background:#1b1915;box-shadow:0 6px 18px #0006}
-h2{margin:0;padding:13px 15px;background:#282015;color:#f1cc7c;font-size:21px;border-bottom:1px solid #806333}
-.item{padding:12px 14px;border-bottom:1px dashed #6b5735}.item:last-child{border:0}
-.itemtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.name{font-size:16px;font-weight:bold}.itemtop b{white-space:nowrap;color:#f4cf7a;background:#342817;padding:5px 9px;border-radius:7px;font-size:15px}
-.ingredients{margin-top:7px;color:#d7c7a7;font-size:13px;line-height:1.7}
-footer{text-align:center;color:#bca77d;padding:16px;font-size:13px}
-
-#menuStatus{text-align:center;padding:24px;color:#d7a94b}
-#categoryNav{display:flex;gap:8px;overflow:auto;padding:12px 14px;position:sticky;top:0;background:#111;z-index:5}
-#categoryNav a{white-space:nowrap;text-decoration:none;border:1px solid #705626;background:#211d16;color:#f5d58c;border-radius:22px;padding:9px 14px}
-#menuContent .section{scroll-margin-top:72px}
-#menuContent .item img{width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:8px 0}
-#menuContent .ingredients{color:#bbb;font-size:13px;padding-top:7px}
-.admin-link{color:#d7a94b;text-decoration:none}
-
-</style></head>
-<body><header><h1>مقهى ومطعم سيزل</h1><p>SIZZEL CAFE &amp; RESTAURANT</p></header>
-<nav id="categoryNav" aria-label="أقسام المنيو"></nav><main><div id="menuStatus" role="status">جاري تحميل المنيو...</div><div id="menuContent"></div></main><footer>أهلاً بكم في سيزل · <a class="admin-link" href="/admin.html">لوحة التحكم</a></footer>
+:root{--bg:#111;--panel:#1d1d1d;--gold:#d7a94b;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:28px 16px;background:linear-gradient(135deg,#171717,#302313);border-bottom:1px solid #57421e}
+h1{margin:0;color:var(--gold);font-size:32px}header p{color:#ddd;margin:8px 0 0}
+main{max-width:1000px;margin:auto;padding:20px 14px}
+#status{text-align:center;color:var(--muted);padding:18px}
+.categories{display:flex;gap:8px;overflow:auto;padding:8px 0 18px}
+.categories button{white-space:nowrap;border:1px solid #705626;background:#211d16;color:#f5d58c;border-radius:22px;padding:9px 16px}
+.categories button.active{background:var(--gold);color:#17120a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.item{background:var(--panel);border:1px solid #383027;border-radius:14px;overflow:hidden}
+.item img{width:100%;height:160px;object-fit:cover;background:#292929}
+.info{padding:13px}.info h3{margin:0 0 7px;color:#f4d28a}.desc{color:#bbb;font-size:13px;min-height:18px}.price{color:var(--gold);font-weight:bold;margin-top:10px}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+<header><h1>مقهى ومطعم سيزل</h1><p>المنيو</p></header>
+<main><div id="status">جاري تحميل المنيو...</div><nav class="categories" id="categories"></nav><section class="grid" id="items"></section></main>
+<footer>مقهى ومطعم سيزل</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SIZZEL_SUPABASE_URL="https://sciaxbonlcqzfmubeojg.supabase.co";
-const SIZZEL_SUPABASE_KEY="sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1";
-const sizzelDb=window.supabase.createClient(SIZZEL_SUPABASE_URL,SIZZEL_SUPABASE_KEY);
-const safeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadSizzelMenu(){
- const status=document.getElementById('menuStatus');
- try{
-  const {data,error}=await sizzelDb.from('menu_products').select('id,name,price,category,description,image_url,is_available').eq('is_available',true).order('created_at',{ascending:true});
-  if(error) throw error;
-  const products=data||[];
-  if(!products.length){status.textContent='المنيو فارغ حاليًا. أضف الأصناف من لوحة التحكم.';return;}
-  const categories=[...new Set(products.map(p=>(p.category||'أصناف أخرى').trim()))];
-  document.getElementById('categoryNav').innerHTML=categories.map((c,i)=>`<a href="#sizzel-cat-${i}">${safeText(c)}</a>`).join('');
-  document.getElementById('menuContent').innerHTML=categories.map((c,i)=>{
-   const rows=products.filter(p=>(p.category||'أصناف أخرى').trim()===c);
-   return `<section id="sizzel-cat-${i}" class="section"><h2>${safeText(c)}</h2>${rows.map(p=>`<article class="item"><div class="itemtop"><span class="name">${safeText(p.name)}</span><b>${Number(p.price||0).toLocaleString('ar-SA')} ريال</b></div>${p.image_url?`<img src="${safeText(p.image_url)}" alt="${safeText(p.name)}" loading="lazy">`:''}${p.description?`<div class="ingredients">${safeText(p.description)}</div>`:''}</article>`).join('')}</section>`;
-  }).join('');
-  status.remove();
- }catch(e){status.textContent='تعذر تحميل المنيو. تأكد من اتصال قاعدة البيانات وسياسات القراءة. ('+(e.message||'خطأ غير معروف')+')';}
+const SUPABASE_URL="https://sciaxbonlcqzfmubeojg.supabase.co";
+const SUPABASE_KEY="sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let all=[], chosen="الكل", categoryRows=null;
+async function load(){
+ const status=document.getElementById('status');
+ const {data,error}=await db.from('menu_products').select('*').eq('is_available',true).order('created_at',{ascending:true});
+ if(error){status.textContent='تعذر تحميل المنيو. تأكد من اتصال الإنترنت وإعدادات قاعدة البيانات.';console.error(error);return}
+ all=data||[]; status.textContent=all.length?'':'لا توجد أصناف متاحة حاليًا.';
+ const cr=await db.from('menu_categories').select('*').eq('is_visible',true).order('sort_order',{ascending:true});
+ categoryRows=cr.error?null:(cr.data||[]);
+ const cats=['الكل',...(categoryRows&&categoryRows.length?categoryRows.map(x=>x.name):[...new Set(all.map(x=>x.category).filter(Boolean))])];
+ document.getElementById('categories').innerHTML=cats.map(c=>`<button class="${c===chosen?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{chosen=b.dataset.cat;render()});
+ render();
 }
-loadSizzelMenu();
-</script>
-
-</body></html>
+function render(){
+ const cats=['الكل',...(categoryRows&&categoryRows.length?categoryRows.map(x=>x.name):[...new Set(all.map(x=>x.category).filter(Boolean))])];
+ document.getElementById('categories').innerHTML=cats.map(c=>`<button class="${c===chosen?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{chosen=b.dataset.cat;render()});
+ const visibleNames=categoryRows&&categoryRows.length?new Set(categoryRows.map(x=>x.name)):null;
+ const rows=(chosen==='الكل'?all:all.filter(x=>x.category===chosen)).filter(x=>!visibleNames||visibleNames.has(x.category));
+ document.getElementById('items').innerHTML=rows.map(x=>`<article class="item">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}">`:''}<div class="info"><h3>${esc(x.name)}</h3><div class="desc">${esc(x.description||'')}</div><div class="price">${Number(x.price).toFixed(2).replace(/\.00$/,'')} ريال</div></div></article>`).join('');
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+load();
+</script></body></html>
