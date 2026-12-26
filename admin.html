@@ -1,104 +1,38 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سيزل | تطبيق التحكم</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#241d12"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سيزل | تطبيق التحكم</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#241d12"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#111;--panel:#1e1e1e;--gold:#d7a94b;--muted:#aaa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{padding:20px;text-align:center;background:#241d12;border-bottom:1px solid #57421e}h1{margin:0;color:var(--gold)}
-main{max-width:950px;margin:auto;padding:18px 13px}.panel{background:var(--panel);border:1px solid #3d3325;border-radius:14px;padding:16px;margin:14px 0}
-input,textarea,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #55452a;background:#141414;color:#fff;width:100%;margin:5px 0}
-button{background:var(--gold);color:#17120a;border:0;font-weight:bold;cursor:pointer}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-.item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #39332a;padding:10px 0}
-.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.item .grow{flex:1}.item small{color:#bbb}
-.actions{display:flex;gap:6px}.actions button{width:auto;padding:8px 12px}.danger{background:#a33;color:white}.secondary{background:#555;color:white}
-#msg{color:#f1d28e;white-space:pre-wrap}.hidden{display:none}
-label{color:#ccc;font-size:13px}.hint{color:#aaa;font-size:13px}.catrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #39332a;flex-wrap:wrap}.catrow b{flex:1;min-width:110px}.catrow button{width:auto;padding:8px 10px;margin:2px}.catrow .off{background:#555;color:white}
-</style></head><body>
-<header><h1>سيزل | لوحة التحكم</h1><div>إدارة أصناف المنيو</div></header>
-<main>
-<section class="panel" id="login">
-<h3>تسجيل دخول المدير</h3>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn">دخول</button><div id="loginMsg"></div>
-</section>
-<section id="app" class="hidden">
-<div class="panel"><div class="row"><button id="newBtn">إضافة صنف جديد</button><button class="secondary" id="refreshBtn">تحديث القائمة</button><button class="danger" id="logoutBtn">تسجيل خروج</button></div><div id="msg"></div></div>
-<section class="panel hidden" id="editor">
-<h3 id="formTitle">إضافة صنف</h3>
-<input id="pid" type="hidden">
-<label>اسم الصنف</label><input id="name" placeholder="مثال: برجر دجاج">
-<div class="row"><div><label>السعر بالريال</label><input id="price" type="number" step="0.01" min="0" placeholder="18"></div><div><label>القسم</label><input id="category" placeholder="مثال: البرجر"></div></div>
-<label>الوصف / المكونات</label><textarea id="description" rows="2" placeholder="اكتب المكونات أو الوصف"></textarea>
-<label>صورة الصنف (اختياري)</label><input id="photo" type="file" accept="image/*">
-<div class="row"><button id="saveBtn">حفظ الصنف</button><button class="secondary" id="cancelBtn">إلغاء</button></div>
-</section>
+:root{--bg:#111;--panel:#1e1e1e;--gold:#d7a94b;--muted:#aaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}header{padding:20px;text-align:center;background:#241d12;border-bottom:1px solid #57421e}h1{margin:0;color:var(--gold)}main{max-width:950px;margin:auto;padding:18px 13px}.panel{background:var(--panel);border:1px solid #3d3325;border-radius:14px;padding:16px;margin:14px 0}input,textarea,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #55452a;background:#141414;color:#fff;width:100%;margin:5px 0}button{background:var(--gold);color:#17120a;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #39332a;padding:10px 0;flex-wrap:wrap}.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.item .grow{flex:1}.item small{color:#bbb}.actions{display:flex;gap:6px}.actions button{width:auto;padding:8px 12px}.danger{background:#a33;color:white}.secondary{background:#555;color:white}#msg,#loginMsg,#photoStatus{color:#f1d28e;white-space:pre-wrap}.hidden{display:none}label{color:#ccc;font-size:13px}.hint{color:#aaa;font-size:13px}.catrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #39332a;flex-wrap:wrap}.catrow b{flex:1;min-width:110px}.catrow button{width:auto;padding:8px 10px;margin:2px}.catrow .off{background:#555;color:white}
+</style></head><body><header><h1>سيزل | لوحة التحكم</h1><div>إدارة أصناف المنيو</div></header><main>
+<section class="panel" id="login"><h3>تسجيل دخول المدير</h3><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور"><button id="loginBtn">دخول</button><div id="loginMsg"></div></section>
+<section id="app" class="hidden"><div class="panel"><div class="row"><button id="newBtn">إضافة صنف جديد</button><button class="secondary" id="refreshBtn">تحديث القائمة</button><button class="danger" id="logoutBtn">تسجيل خروج</button></div><div id="msg"></div></div>
+<section class="panel hidden" id="editor"><h3 id="formTitle">إضافة صنف</h3><input id="pid" type="hidden"><label>اسم الصنف</label><input id="name" placeholder="مثال: برجر دجاج"><div class="row"><div><label>السعر بالريال</label><input id="price" type="number" step="0.01" min="0" placeholder="18"></div><div><label>القسم</label><input id="category" placeholder="مثال: البرجر"></div></div><label>الوصف / المكونات</label><textarea id="description" rows="2" placeholder="اكتب المكونات أو الوصف"></textarea><label>صورة الصنف (اختياري)</label><input id="photo" type="file" accept="image/*"><div id="photoStatus" class="hint">ضغط الصور تلقائي قبل الرفع</div><div id="editorMsg" class="hint"></div><div class="row"><button id="saveBtn">حفظ الصنف</button><button class="secondary" id="cancelBtn">إلغاء</button></div></section>
 <section class="panel" id="categoryPanel"><h3>إدارة الأقسام</h3><div class="row"><input id="newCategory" placeholder="اسم القسم الجديد"><button id="addCategoryBtn">إضافة قسم</button></div><p class="hint">استخدم ↑ و ↓ لترتيب الأقسام. إخفاء القسم يخفيه من المنيو دون حذف أصنافه.</p><div id="categoryList">جاري تحميل الأقسام...</div></section>
-<section class="panel"><h3>الأصناف</h3><div id="list">جاري التحميل...</div></section>
-</section>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+<section class="panel"><h3>الأصناف</h3><div id="list">جاري التحميل...</div></section></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://sciaxbonlcqzfmubeojg.supabase.co";
 const SUPABASE_KEY="sb_publishable_SyAXo8LVNz5-XwpQNtu6fg_KczN2tv1";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);let categories=[],saving=false;
 function msg(t){$('msg').textContent=t}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function sessionCheck(){const {data}=await db.auth.getSession();if(data.session)showApp()}
 function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');load()}
-$('loginBtn').onclick=async()=>{ $('loginMsg').textContent='جارٍ تسجيل الدخول...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent='تعذر الدخول: '+error.message;return}showApp()};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
-$('refreshBtn').onclick=load;
-$('newBtn').onclick=()=>openEditor();
-$('cancelBtn').onclick=()=> $('editor').classList.add('hidden');
-function openEditor(p){$('editor').classList.remove('hidden');$('formTitle').textContent=p?'تعديل الصنف':'إضافة صنف جديد';$('pid').value=p?.id||'';$('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('description').value=p?.description||'';$('photo').value='';$('editor').scrollIntoView({behavior:'smooth'})}
-async function load(){msg('');$('list').textContent='جاري التحميل...';const {data,error}=await db.from('menu_products').select('*').order('created_at',{ascending:false});if(error){$('list').textContent='خطأ في تحميل الأصناف: '+error.message;return} await loadCategories(data||[]);
-$('list').innerHTML=(data||[]).map(p=>`<div class="item">${p.image_url?`<img src="${esc(p.image_url)}">`:''}<div class="grow"><b>${esc(p.name)}</b><br><small>${esc(p.category||'بدون قسم')} · ${p.price} ريال · ${p.is_available?'متاح':'غير متاح'}</small></div><div class="actions"><button data-edit="${p.id}">تعديل</button><button class="secondary" data-toggle="${p.id}" data-value="${p.is_available}">${p.is_available?'إخفاء':'إظهار'}</button><button class="danger" data-del="${p.id}">حذف</button></div></div>`).join('')||'لا توجد أصناف بعد.';
-(data||[]).forEach(p=>{const e=document.querySelector(`[data-edit="${p.id}"]`);if(e)e.onclick=()=>openEditor(p);const t=document.querySelector(`[data-toggle="${p.id}"]`);if(t)t.onclick=()=>toggle(p.id,!p.is_available);const d=document.querySelector(`[data-del="${p.id}"]`);if(d)d.onclick=()=>remove(p.id,p.name)});
-}
-let categories=[];
-async function loadCategories(products){
- const box=$('categoryList');
- const {data,error}=await db.from('menu_categories').select('*').order('sort_order',{ascending:true});
- if(error){box.innerHTML='<p>جدول الأقسام غير مفعّل بعد. نفّذ ملف setup-categories.sql المرفق مرة واحدة في Supabase.</p>';return}
- categories=data||[];
- if(!categories.length && products.length){
-   const names=[...new Set(products.map(p=>(p.category||'').trim()).filter(Boolean))];
-   if(names.length){const rows=names.map((name,i)=>({name,sort_order:i,is_visible:true}));const ins=await db.from('menu_categories').insert(rows);if(!ins.error){const again=await db.from('menu_categories').select('*').order('sort_order');categories=again.data||[];}}
- }
- renderCategories();
-}
-function renderCategories(){
- $('categoryList').innerHTML=categories.map((c,i)=>`<div class="catrow"><b>${esc(c.name)}</b><button class="secondary" data-up="${c.id}" ${i===0?'disabled':''}>↑</button><button class="secondary" data-down="${c.id}" ${i===categories.length-1?'disabled':''}>↓</button><button class="secondary" data-ren="${c.id}">تعديل الاسم</button><button class="${c.is_visible?'off':''}" data-vis="${c.id}" data-state="${c.is_visible}">${c.is_visible?'إخفاء':'إظهار'}</button><button class="danger" data-cdel="${c.id}">حذف</button></div>`).join('')||'لا توجد أقسام بعد.';
- categories.forEach((c,i)=>{
-  const up=document.querySelector(`[data-up="${c.id}"]`);if(up)up.onclick=()=>moveCategory(i,-1);
-  const down=document.querySelector(`[data-down="${c.id}"]`);if(down)down.onclick=()=>moveCategory(i,1);
-  const ren=document.querySelector(`[data-ren="${c.id}"]`);if(ren)ren.onclick=()=>renameCategory(c);
-  const vis=document.querySelector(`[data-vis="${c.id}"]`);if(vis)vis.onclick=()=>toggleCategory(c,!c.is_visible);
-  const del=document.querySelector(`[data-cdel="${c.id}"]`);if(del)del.onclick=()=>deleteCategory(c);
- });
-}
-$('addCategoryBtn').onclick=async()=>{const name=$('newCategory').value.trim();if(!name)return msg('اكتب اسم القسم أولاً.');if(categories.some(c=>c.name===name))return msg('القسم موجود بالفعل.');const {error}=await db.from('menu_categories').insert({name,sort_order:categories.length,is_visible:true});if(error)return msg('تعذر إضافة القسم: '+error.message);$('newCategory').value='';msg('تمت إضافة القسم.');load()};
-async function renameCategory(c){const name=prompt('اكتب الاسم الجديد للقسم:',c.name);if(!name||!name.trim()||name.trim()===c.name)return;const next=name.trim();const a=await db.from('menu_categories').update({name:next}).eq('id',c.id);if(a.error)return msg(a.error.message);const b=await db.from('menu_products').update({category:next}).eq('category',c.name);if(b.error)return msg('تم تغيير اسم القسم، لكن تعذر تحديث بعض الأصناف: '+b.error.message);msg('تم تعديل اسم القسم والأصناف التابعة له.');load()}
+$('loginBtn').onclick=async()=>{$('loginMsg').textContent='جارٍ تسجيل الدخول...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent='تعذر الدخول: '+error.message;return}showApp()};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};$('refreshBtn').onclick=load;$('newBtn').onclick=()=>openEditor();$('cancelBtn').onclick=()=>$('editor').classList.add('hidden');
+function openEditor(p){$('editor').classList.remove('hidden');$('formTitle').textContent=p?'تعديل الصنف':'إضافة صنف جديد';$('pid').value=p?.id||'';$('name').value=p?.name||'';$('price').value=p?.price??'';$('category').value=p?.category||'';$('description').value=p?.description||'';$('photo').value='';$('photoStatus').textContent='ضغط الصور تلقائي قبل الرفع';$('editorMsg').textContent='';$('editor').scrollIntoView({behavior:'smooth'})}
+async function load(){msg('');$('list').textContent='جاري التحميل...';const {data,error}=await db.from('menu_products').select('*').order('created_at',{ascending:false});if(error){$('list').textContent='خطأ في تحميل الأصناف: '+error.message;return}await loadCategories(data||[]);$('list').innerHTML=(data||[]).map(p=>`<div class="item">${p.image_url?`<img loading="lazy" src="${esc(p.image_url)}" alt="">`:''}<div class="grow"><b>${esc(p.name)}</b><br><small>${esc(p.category||'بدون قسم')} · ${esc(p.price)} ريال · ${p.is_available?'متاح':'غير متاح'}</small></div><div class="actions"><button data-edit="${p.id}">تعديل</button><button class="secondary" data-toggle="${p.id}">${p.is_available?'إخفاء':'إظهار'}</button><button class="danger" data-del="${p.id}">حذف</button></div></div>`).join('')||'لا توجد أصناف بعد.';(data||[]).forEach(p=>{const e=document.querySelector(`[data-edit="${p.id}"]`);if(e)e.onclick=()=>openEditor(p);const t=document.querySelector(`[data-toggle="${p.id}"]`);if(t)t.onclick=()=>toggle(p.id,!p.is_available);const d=document.querySelector(`[data-del="${p.id}"]`);if(d)d.onclick=()=>remove(p.id,p.name)})}
+async function loadCategories(products){const box=$('categoryList');const {data,error}=await db.from('menu_categories').select('*').order('sort_order',{ascending:true});if(error){box.textContent='تعذر تحميل الأقسام: '+error.message;return}categories=data||[];if(!categories.length&&products.length){const names=[...new Set(products.map(p=>(p.category||'').trim()).filter(Boolean))];if(names.length){const ins=await db.from('menu_categories').insert(names.map((name,i)=>({name,sort_order:i,is_visible:true})));if(!ins.error){const again=await db.from('menu_categories').select('*').order('sort_order');categories=again.data||[]}}}renderCategories()}
+function renderCategories(){$('categoryList').innerHTML=categories.map((c,i)=>`<div class="catrow"><b>${esc(c.name)}</b><button class="secondary" data-up="${c.id}" ${i===0?'disabled':''}>↑</button><button class="secondary" data-down="${c.id}" ${i===categories.length-1?'disabled':''}>↓</button><button class="secondary" data-ren="${c.id}">تعديل الاسم</button><button class="${c.is_visible?'off':''}" data-vis="${c.id}">${c.is_visible?'إخفاء':'إظهار'}</button><button class="danger" data-cdel="${c.id}">حذف</button></div>`).join('')||'لا توجد أقسام بعد.';categories.forEach((c,i)=>{const up=document.querySelector(`[data-up="${c.id}"]`);if(up)up.onclick=()=>moveCategory(i,-1);const down=document.querySelector(`[data-down="${c.id}"]`);if(down)down.onclick=()=>moveCategory(i,1);const ren=document.querySelector(`[data-ren="${c.id}"]`);if(ren)ren.onclick=()=>renameCategory(c);const vis=document.querySelector(`[data-vis="${c.id}"]`);if(vis)vis.onclick=()=>toggleCategory(c,!c.is_visible);const del=document.querySelector(`[data-cdel="${c.id}"]`);if(del)del.onclick=()=>deleteCategory(c)})}
+$('addCategoryBtn').onclick=async()=>{const name=$('newCategory').value.trim();if(!name)return msg('اكتب اسم القسم أولاً.');if(categories.some(c=>c.name===name))return msg('القسم موجود بالفعل.');const {error}=await db.from('menu_categories').insert({name,sort_order:categories.length,is_visible:true});if(error)return msg('تعذر إضافة القسم: '+error.message);$('newCategory').value='';await load();msg('تمت إضافة القسم.')};
+async function renameCategory(c){const name=prompt('اكتب الاسم الجديد للقسم:',c.name);if(!name||!name.trim()||name.trim()===c.name)return;const next=name.trim();const a=await db.from('menu_categories').update({name:next}).eq('id',c.id);if(a.error)return msg(a.error.message);const b=await db.from('menu_products').update({category:next}).eq('category',c.name);if(b.error)return msg('تم تغيير اسم القسم، لكن تعذر تحديث بعض الأصناف: '+b.error.message);await load();msg('تم تعديل اسم القسم والأصناف التابعة له.')}
 async function toggleCategory(c,val){const {error}=await db.from('menu_categories').update({is_visible:val}).eq('id',c.id);if(error)return msg(error.message);load()}
-async function deleteCategory(c){const {count,error}=await db.from('menu_products').select('id',{count:'exact',head:true}).eq('category',c.name);if(error)return msg(error.message);if(count>0)return msg('لا يمكن حذف قسم يحتوي على أصناف. انقل أصنافه إلى قسم آخر أولاً.');if(!confirm('حذف القسم '+c.name+'؟'))return;const r=await db.from('menu_categories').delete().eq('id',c.id);if(r.error)return msg(r.error.message);load()}
+async function deleteCategory(c){const {count,error}=await db.from('menu_products').select('id',{count:'exact',head:true}).eq('category',c.name);if(error)return msg(error.message);if(count>0)return msg('لا يمكن حذف قسم يحتوي على أصناف. انقل أصنافه أولاً.');if(!confirm('حذف القسم '+c.name+'؟'))return;const r=await db.from('menu_categories').delete().eq('id',c.id);if(r.error)return msg(r.error.message);load()}
 async function moveCategory(index,delta){const next=index+delta;if(next<0||next>=categories.length)return;const arr=[...categories];[arr[index],arr[next]]=[arr[next],arr[index]];for(let i=0;i<arr.length;i++){const {error}=await db.from('menu_categories').update({sort_order:i}).eq('id',arr[i].id);if(error)return msg('تعذر حفظ الترتيب: '+error.message)}load()}
-async function save(){const id=$('pid').value;const name=$('name').value.trim();const price=Number($('price').value);const category=$('category').value.trim();if(!name||$('price').value===''||!Number.isFinite(price)||price<0){msg('اكتب اسم الصنف وسعرًا صحيحًا.');return}
-msg('جارٍ الحفظ...');let image_url=null;const file=$('photo').files[0];
-if(file){const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error:upErr}=await db.storage.from('Sizzel').upload(path,file,{upsert:false});if(upErr){msg('تعذر رفع الصورة: '+upErr.message+'\\nتأكد من أن اسم الحاوية Sizzel بالإنجليزية.');return}image_url=db.storage.from('Sizzel').getPublicUrl(path).data.publicUrl}
-const payload={name,price,category,description:$('description').value.trim(),...(image_url?{image_url}:{})};
-const result=id?await db.from('menu_products').update(payload).eq('id',id):await db.from('menu_products').insert(payload);
-if(result.error){msg('تعذر الحفظ: '+result.error.message);return}
-msg('تم حفظ الصنف.');$('editor').classList.add('hidden');load()
-}
+// Compress on the device before uploading.
+async function compressPhoto(file){const img=await createImageBitmap(file);try{const scale=Math.min(1,1200/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw new Error('تعذر تجهيز الصورة');ctx.drawImage(img,0,0,canvas.width,canvas.height);return await new Promise((resolve,reject)=>{canvas.toBlob(blob=>{if(blob&&blob.type==='image/webp')resolve(blob);else reject(new Error('تعذر ضغط الصورة'))},'image/webp',0.82)})}finally{img.close()}}
+async function save(){if(saving)return;const id=$('pid').value,name=$('name').value.trim(),price=Number($('price').value),category=$('category').value.trim();if(!name||$('price').value===''||!Number.isFinite(price)||price<0){$('editorMsg').textContent='اكتب اسم الصنف وسعرًا صحيحًا.';return}saving=true;$('saveBtn').disabled=true;$('editorMsg').textContent='جارٍ الحفظ...';try{let image_url=null;const file=$('photo').files[0];if(file){$('photoStatus').textContent='جارٍ ضغط الصورة...';const compressed=await compressPhoto(file);$('photoStatus').textContent='جارٍ رفع الصورة...';const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.webp';const {error:upErr}=await db.storage.from('Sizzel').upload(path,compressed,{contentType:'image/webp',upsert:false});if(upErr)throw upErr;image_url=db.storage.from('Sizzel').getPublicUrl(path).data.publicUrl;$('photoStatus').textContent='تم ضغط الصورة ورفعها'}const payload={name,price,category,description:$('description').value.trim(),...(image_url?{image_url}:{})};const result=id?await db.from('menu_products').update(payload).eq('id',id):await db.from('menu_products').insert(payload);if(result.error)throw result.error;$('editor').classList.add('hidden');await load();msg('تم حفظ الصنف.')}catch(e){$('editorMsg').textContent='تعذر الحفظ أو رفع الصورة: '+(e.message||e)}finally{saving=false;$('saveBtn').disabled=false}}
 $('saveBtn').onclick=save;
 async function toggle(id,val){const {error}=await db.from('menu_products').update({is_available:val}).eq('id',id);if(error){msg(error.message);return}load()}
-async function remove(id,name){if(!confirm('حذف الصنف "'+name+'" نهائيًا؟'))return;const {error}=await db.from('menu_products').delete().eq('id',id);if(error){msg(error.message);return}msg('تم الحذف.');load()}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-sessionCheck();
+async function remove(id,name){if(!confirm('حذف الصنف "'+name+'" نهائيًا؟'))return;const {error}=await db.from('menu_products').delete().eq('id',id);if(error){msg(error.message);return}await load();msg('تم الحذف.')}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});sessionCheck();
 </script></body></html>
